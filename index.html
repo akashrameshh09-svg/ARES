@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARES | Personal AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 35%, #102b45, #050b14 55%, #020509);
+  color: #eaf7ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  border-bottom: 1px solid #18354b;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 7px;
+  color: #63dfff;
+}
+
+.status {
+  font-size: 12px;
+  color: #56e8bc;
+  letter-spacing: 2px;
+}
+
+main {
+  text-align: center;
+  padding: 35px 18px 20px;
+}
+
+h1 {
+  font-size: 34px;
+  letter-spacing: 5px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #8aa9c1;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.reactor {
+  width: 190px;
+  height: 190px;
+  margin: 35px auto 22px;
+  border: 2px solid #45cfff;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 0 20px #168dcb, inset 0 0 25px #168dcb;
+  animation: pulse 3s infinite;
+}
+
+.reactor::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 2px dashed #63dfff;
+  border-radius: 50%;
+  animation: rotate 18s linear infinite;
+}
+
+.reactor::after {
+  content: "";
+  position: absolute;
+  inset: 29px;
+  border: 1px solid #278fc1;
+  border-radius: 50%;
+}
+
+.core {
+  width: 75px;
+  height: 75px;
+  background: radial-gradient(circle, #ffffff, #63dfff 35%, #0876b9);
+  border-radius: 50%;
+  box-shadow: 0 0 35px #39caff;
+}
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 40px #168dcb, inset 0 0 35px #168dcb; }
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+#message {
+  color: #a8c9dc;
+  min-height: 25px;
+  font-size: 14px;
+}
+
+.chat {
+  width: min(600px, 94%);
+  margin: 25px auto;
+  background: rgba(9, 24, 39, .85);
+  border: 1px solid #1c4965;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: left;
+}
+
+#chatbox {
+  height: 190px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.msg {
+  padding: 11px 13px;
+  border-radius: 9px;
+  max-width: 90%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ares {
+  background: #102d43;
+  align-self: flex-start;
+}
+
+.user {
+  background: #07517a;
+  align-self: flex-end;
+}
+
+.controls {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #24516c;
+  background: #061321;
+  color: white;
+  outline: none;
+}
+
+button {
+  padding: 12px 15px;
+  border: 1px solid #3bbce9;
+  border-radius: 8px;
+  background: #07517a;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0875a9;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #52748a;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(max-width:480px) {
+  h1 { font-size: 27px; }
+  .reactor { width: 155px; height: 155px; }
+  .controls { flex-wrap: wrap; }
+  .controls input { flex-basis: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ARES</div>
+  <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+  <h1>ARES</h1>
+  <div class="subtitle">PERSONAL INTELLIGENCE SYSTEM</div>
+
+  <div class="reactor">
+    <div class="core"></div>
+  </div>
+
+  <div id="message">Good evening. ARES systems initialized.</div>
+</main>
+
+<section class="chat">
+  <div id="chatbox">
+    <div class="msg ares">
+      <strong>ARES:</strong> Hello. I am ARES, your personal assistant. How may I help you?
+    </div>
+  </div>
+
+  <div class="controls">
+    <input id="userInput" type="text"
+      placeholder="Talk to ARES..." autocomplete="off">
+    <button id="sendBtn">SEND</button>
+    <button id="micBtn" title="Voice input">🎙</button>
+  </div>
+</section>
+
+<footer>
+  ARES PERSONAL AI SYSTEM · VERSION 1.0
+</footer>
+
+<script>
+const chatbox = document.getElementById("chatbox");
+const input = document.getElementById("userInput");
+const message = document.getElementById("message");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+
+  const label = document.createElement("strong");
+  label.textContent = type === "user" ? "YOU: " : "ARES: ";
+
+  div.appendChild(label);
+  div.appendChild(document.createTextNode(text));
+  chatbox.appendChild(div);
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function respond(text) {
+  const q = text.toLowerCase();
+  let reply = "I'm currently running in demonstration mode. My full AI brain will be connected in our next development stage.";
+
+  if (q.includes("hello") || q.includes("hi")) {
+    reply = "Hello! It is good to hear from you. I am ARES, your personal assistant.";
+  } else if (q.includes("your name") || q.includes("who are you")) {
+    reply = "I am ARES, your personal AI assistant.";
+  } else if (q.includes("time")) {
+    reply = "The current time is " + new Date().toLocaleTimeString();
+  } else if (q.includes("date")) {
+    reply = "Today's date is " + new Date().toLocaleDateString();
+  } else if (q.includes("how are you")) {
+    reply = "All systems are operational. Thank you for asking!";
+  } else if (q.includes("help")) {
+    reply = "I am here to assist you. My advanced AI capabilities are coming soon.";
+  } else if (q.includes("thank")) {
+    reply = "You're welcome. Always happy to help.";
+  }
+
+  setTimeout(() => {
+    addMessage(reply, "ares");
+    message.textContent = "ARES is ready.";
+    speak(reply);
+  }, 400);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+  message.textContent = "ARES is processing...";
+  respond(text);
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speech.rate = 1;
+  window.speechSynthesis.speak(speech);
+}
+
+document.getElementById("sendBtn")
+  .addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") sendMessage();
+});
+
+document.getElementById("micBtn")
+  .addEventListener("click", function() {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      message.textContent =
+        "Voice recognition is not supported in this Safari version.";
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.onstart = () => {
+      message.textContent = "Listening...";
+    };
+    recognition.onresult = (event) => {
+      input.value = event.results[0][0].transcript;
+      sendMessage();
+    };
+    recognition.onerror = () => {
+      message.textContent = "Microphone error. Please try again.";
+    };
+    recognition.onend = () => {
+      if (message.textContent === "Listening...") {
+        message.textContent = "ARES is ready.";
+      }
+    };
+
+    recognition.start();
+  });
+</script>
+
+</body>
+</html>
